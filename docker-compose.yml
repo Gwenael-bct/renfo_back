@@ -1,0 +1,45 @@
+version: "3.8"
+
+services:
+  php:
+    build: ./docker/php
+    container_name: ama_php
+    environment:
+      DATABASE_URL: "mysql://ama:ama@db:3306/ama?serverVersion=8.0&charset=utf8mb4"
+      REDIS_URL: "redis://redis:6379"
+    volumes:
+      - ./symfony:/var/www/html
+    depends_on:
+      - db
+      - redis
+
+  nginx:
+    image: nginx:alpine
+    container_name: ama_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./symfony:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+
+  db:
+    image: mysql:8.0
+    container_name: ama_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ama
+      MYSQL_USER: ama
+      MYSQL_PASSWORD: ama
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  redis:
+    image: redis:alpine
+    container_name: ama_redis
+
+volumes:
+  db_data:

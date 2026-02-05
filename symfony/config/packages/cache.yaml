@@ -1,0 +1,20 @@
+framework:
+    cache:
+        # Unique name of your app: used to compute stable namespaces for cache keys.
+        prefix_seed: ama_app
+
+        # Use Redis for caching
+        app: cache.adapter.redis
+        default_redis_provider: '%env(REDIS_URL)%'
+
+        # Namespaced pools with TTL
+        pools:
+            cache.api_modules:
+                adapter: cache.adapter.redis
+                default_lifetime: 3600  # 1 hour TTL
+            cache.api_questions:
+                adapter: cache.adapter.redis
+                default_lifetime: 1800  # 30 minutes TTL
+            cache.api_answers:
+                adapter: cache.adapter.redis
+                default_lifetime: 1800  # 30 minutes TTL
